@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dengue Presentation with Embedded Visuals</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+
+        .presentation-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .slide {
+            min-height: 600px;
+            padding: 40px;
+            border-bottom: 1px solid #ddd;
+            position: relative;
+        }
+
+        .slide:last-child {
+            border-bottom: none;
+        }
+
+        .slide-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            margin: -40px -40px 30px -40px;
+            text-align: center;
+        }
+
+        .slide-title {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .slide-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .content-left, .content-right {
+            padding: 20px;
+        }
+
+        .content-full {
+            grid-column: 1 / -1;
+            text-align: center;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .chart-placeholder {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 40px;
+            margin: 20px 0;
+            position: relative;
+            min-height: 200px;
+        }
+
+        .chart-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .visual-element {
+            background: #e9ecef;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .visual-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .bullet-list {
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .bullet-list li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .bullet-list li:before {
+            content: "▶";
+            color: #667eea;
+            position: absolute;
+            left: 0;
+        }
+
+        .key-message {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .mosquito-icon {
+            font-size: 48px;
+            display: block;
+            margin: 20px auto;
+        }
+
+        .transmission-diagram {
+            background: white;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .cycle-step {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 12px;
+        }
+
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .symptom-card {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .warning-signs {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .treatment-protocol {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .control-strategies {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .strategy-card {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        @media print {
+            .slide {
+                page-break-after: always;
+                min-height: auto;
+                padding: 20px;
+            }
+
+            .presentation-container {
+                box-shadow: none;
+                background: white;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+
+        <!-- Slide 1: Title Slide -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="mosquito-icon">🦟</div>
+                <div class="slide-title">Dengue Epidemiology and Control</div>
+                <div class="slide-subtitle">MBBS 3rd Year Teaching Module</div>
+            </div>
+            <div class="content-full">
+                <h2>Module 1: Introduction to Dengue</h2>
+                <p><strong>Duration:</strong> 60 minutes</p>
+                <p><strong>Prepared by:</strong> Department of Community Medicine</p>
+                <p><strong>Date:</strong> November 2025</p>
+            </div>
+            <div class="slide-number">Slide 1</div>
+        </div>
+
+        <!-- Slide 2: Learning Objectives -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Learning Objectives</div>
+            </div>
+            <div class="content-full">
+                <div class="bullet-list">
+                    <li>Define dengue and describe its global significance</li>
+                    <li>Explain the epidemiology of dengue worldwide</li>
+                    <li>Identify the causative agent and transmission cycle</li>
+                    <li>Understand the burden of disease</li>
+                </div>
+            </div>
+            <div class="slide-number">Slide 2</div>
+        </div>
+
+        <!-- Slide 3: Global Burden -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Global Burden of Dengue (2024-2025)</div>
+            </div>
+            <div class="content-grid">
+                <div class="content-left">
+                    <div class="stat-box">
+                        <span class="stat-number">14.6M</span>
+                        <span class="stat-label">Cases Reported</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">>12,000</span>
+                        <span class="stat-label">Deaths</span>
+                    </div>
+                </div>
+                <div class="content-right">
+                    <div class="stat-box">
+                        <span class="stat-number">>100</span>
+                        <span class="stat-label">Countries Affected</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">390M</span>
+                        <span class="stat-label">Annual Infections</span>
+                    </div>
+                </div>
+            </div>
+            <div class="key-message">
+                📊 Record high cases in 2024 - the highest number ever recorded!
+            </div>
+            <div class="slide-number">Slide 3</div>
+        </div>
+
+        <!-- Slide 4: Geographic Distribution -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Geographic Distribution</div>
+            </div>
+            <div class="content-left">
+                <div class="visual-element">
+                    <div class="visual-label">World Map</div>
+                    <h3>🌍 Dengue-Endemic Regions</h3>
+                    <div style="background: #e8f5e8; padding: 20px; border-radius: 5px; margin: 10px 0;">
+                        <strong>High Endemicity:</strong><br>
+                        • Southeast Asia<br>
+                        • Western Pacific<br>
+                        • Americas<br>
+                        • Africa (emerging)
+                    </div>
+                    <div style="background: #fff3cd; padding: 20px; border-radius: 5px; margin: 10px 0;">
+                        <strong>Recent Outbreaks:</strong><br>
+                        • France, Italy, Spain (2024)<br>
+                        • Europe & Eastern Mediterranean
+                    </div>
+                </div>
+            </div>
+            <div class="content-right">
+                <div class="chart-container">
+                    <div class="chart-title">Regional Case Distribution (2024)</div>
+                    <div class="chart-placeholder">
+                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                            <div style="width: 200px; height: 150px; background: linear-gradient(45deg, #FF6384, #36A2EB, #FFCE56); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                Americas: 89%<br>Southeast Asia: 8%<br>Others: 3%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">Slide 4</div>
+        </div>
+
+        <!-- Slide 5: Causative Agent -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Causative Agent: Dengue Virus</div>
+            </div>
+            <div class="content-grid">
+                <div class="content-left">
+                    <div class="visual-element">
+                        <div class="visual-label">Virus Structure</div>
+                        <div style="font-size: 48px; text-align: center; margin: 20px 0;">🦠</div>
+                        <strong>Dengue Virus (DENV)</strong><br><br>
+                        • Family: Flaviviridae<br>
+                        • Genus: Flavivirus<br>
+                        • RNA virus<br>
+                        • Size: ~50 nm
+                    </div>
+                </div>
+                <div class="content-right">
+                    <h3>Four Serotypes</h3>
+                    <div class="bullet-list">
+                        <li><strong>DENV-1:</strong> Cosmopolitan distribution</li>
+                        <li><strong>DENV-2:</strong> Associated with severe disease</li>
+                        <li><strong>DENV-3:</strong> Causes outbreaks</li>
+                        <li><strong>DENV-4:</strong> Less common</li>
+                    </div>
+                    <div class="key-message">
+                        All serotypes can cause disease - no cross-protection between serotypes
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">Slide 5</div>
+        </div>
+
+        <!-- Slide 6: Transmission Cycle -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Transmission Cycle</div>
+            </div>
+            <div class="content-full">
+                <div class="transmission-diagram">
+                    <h3>🦟 Mosquito-Borne Transmission Cycle</h3>
+                    <div style="display: flex; justify-content: center; flex-wrap: wrap; margin: 20px 0;">
+                        <div class="cycle-step">1. Infected Mosquito Bites Human</div>
+                        <div class="cycle-step">2. Virus Replicates (4-5 days)</div>
+                        <div class="cycle-step">3. Mosquito Bites Infected Person</div>
+                        <div class="cycle-step">4. Extrinsic Incubation (8-12 days)</div>
+                        <div class="cycle-step">5. Infectious Mosquito Transmits</div>
+                    </div>
+                </div>
+
+                <div class="content-grid" style="margin-top: 30px;">
+                    <div class="content-left">
+                        <h4>Vector Characteristics</h4>
+                        <div class="bullet-list">
+                            <li><strong>Aedes aegypti:</strong> Primary vector</li>
+                            <li><strong>Aedes albopictus:</strong> Secondary vector</li>
+                            <li><strong>Daytime biting</strong> pattern</li>
+                            <li><strong>Artificial containers</strong> breeding sites</li>
+                        </div>
+                    </div>
+                    <div class="content-right">
+                        <div class="visual-element">
+                            <div class="visual-label">Breeding Sites</div>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px;">
+                                <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; text-align: center;">🏁 Tires</div>
+                                <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; text-align: center;">🌱 Pots</div>
+                                <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; text-align: center;">🪣 Buckets</div>
+                                <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; text-align: center;">🏠 Gutters</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">Slide 6</div>
+        </div>
+
+        <!-- Slide 7: Clinical Features -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Clinical Features</div>
+            </div>
+            <div class="content-left">
+                <h3>Dengue Fever (DF)</h3>
+                <div class="symptoms-grid">
+                    <div class="symptom-card">High Fever<br>(40°C/104°F)</div>
+                    <div class="symptom-card">Severe Headache</div>
+                    <div class="symptom-card">Body Aches</div>
+                    <div class="symptom-card">Nausea/Vomiting</div>
+                    <div class="symptom-card">Rash</div>
+                    <div class="symptom-card">Bleeding</div>
+                </div>
+            </div>
+            <div class="content-right">
+                <h3>Disease Phases</h3>
+                <div class="bullet-list">
+                    <li><strong>Febrile Phase (1-7 days):</strong> High viremia, cytokine release</li>
+                    <li><strong>Critical Phase (4-7 days):</strong> Plasma leakage, warning signs</li>
+                    <li><strong>Recovery Phase (8-14 days):</strong> Fluid resorption, diuresis</li>
+                </div>
+
+                <div class="warning-signs">
+                    <h4>⚠️ Warning Signs of Severe Dengue</h4>
+                    • Severe abdominal pain<br>
+                    • Persistent vomiting<br>
+                    • Rapid breathing<br>
+                    • Bleeding gums/nose<br>
+                    • Restlessness/fatigue<br>
+                    • Liver enlargement
+                </div>
+            </div>
+            <div class="slide-number">Slide 7</div>
+        </div>
+
+        <!-- Slide 8: Diagnosis -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Diagnosis</div>
+            </div>
+            <div class="content-grid">
+                <div class="content-left">
+                    <h3>Laboratory Tests</h3>
+                    <div class="bullet-list">
+                        <li><strong>Acute Phase (<7 days):</strong></li>
+                        <ul style="margin-left: 20px;">
+                            <li>RT-PCR (gold standard)</li>
+                            <li>NS1 antigen detection</li>
+                            <li>Viral isolation</li>
+                        </ul>
+                        <li><strong>Convalescent Phase (>7 days):</strong></li>
+                        <ul style="margin-left: 20px;">
+                            <li>IgM/IgG ELISA</li>
+                            <li>HI/PRNT tests</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="content-right">
+                    <h3>Clinical Diagnosis</h3>
+                    <div class="treatment-protocol">
+                        <strong>WHO Classification (2009)</strong><br><br>
+                        <strong>Dengue:</strong> Fever + 2 criteria<br>
+                        <strong>Dengue with Warning Signs:</strong> Dengue + warning signs<br>
+                        <strong>Severe Dengue:</strong> Dengue + severe manifestations
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">Diagnostic Algorithm</div>
+                        <div class="chart-placeholder">
+                            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: left;">
+                                1. Suspect dengue<br>
+                                2. Classify severity<br>
+                                3. Laboratory confirmation<br>
+                                4. Monitor complications
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">Slide 8</div>
+        </div>
+
+        <!-- Slide 9: Treatment -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Treatment and Management</div>
+            </div>
+            <div class="content-left">
+                <h3>General Principles</h3>
+                <div class="bullet-list">
+                    <li><strong>No antiviral treatment</strong> available</li>
+                    <li><strong>Supportive care</strong> only</li>
+                    <li><strong>Fluid management</strong> is cornerstone</li>
+                    <li><strong>Avoid NSAIDs</strong> (bleeding risk)</li>
+                    <li><strong>Early recognition</strong> of severe dengue</li>
+                </div>
+            </div>
+            <div class="content-right">
+                <h3>Fluid Therapy Protocols</h3>
+                <div class="treatment-protocol">
+                    <strong>Outpatient:</strong> Oral rehydration, rest<br>
+                    <strong>Inpatient:</strong> IV fluids if needed<br>
+                    <strong>Severe Cases:</strong> Aggressive fluid resuscitation<br><br>
+                    <strong>Critical Phase:</strong> Monitor hematocrit, platelets<br>
+                    <strong>Recovery:</strong> Gradual fluid mobilization
+                </div>
+            </div>
+            <div class="slide-number">Slide 9</div>
+        </div>
+
+        <!-- Slide 10: Prevention and Control -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Prevention and Control</div>
+            </div>
+            <div class="content-full">
+                <div class="control-strategies">
+                    <div class="strategy-card">
+                        <h4>🦟 Vector Control</h4>
+                        • Eliminate breeding sites<br>
+                        • Use larvicides<br>
+                        • Adult mosquito control<br>
+                        • Biological control
+                    </div>
+                    <div class="strategy-card">
+                        <h4>🛡️ Personal Protection</h4>
+                        • Mosquito repellents<br>
+                        • Protective clothing<br>
+                        • Window screens<br>
+                        • Bed nets
+                    </div>
+                    <div class="strategy-card">
+                        <h4>💉 Vaccine</h4>
+                        • Dengvaxia available<br>
+                        • 6-16 years<br>
+                        • Seropositive only<br>
+                        • 60-80% efficacy
+                    </div>
+                    <div class="strategy-card">
+                        <h4>📢 Community Action</h4>
+                        • Education campaigns<br>
+                        • Behavior change<br>
+                        • School programs<br>
+                        • Multi-sector collaboration
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">Slide 10</div>
+        </div>
+
+        <!-- Slide 11: Key Takeaways -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Key Takeaways</div>
+            </div>
+            <div class="content-full">
+                <div class="bullet-list">
+                    <li>Dengue is a major global health threat with record cases in 2024</li>
+                    <li>Four virus serotypes transmitted by Aedes mosquitoes</li>
+                    <li>Most infections are asymptomatic; severe cases need urgent care</li>
+                    <li>Fluid management is the cornerstone of treatment</li>
+                    <li>Prevention focuses on vector control and community action</li>
+                    <li>Early recognition of warning signs saves lives</li>
+                </div>
+
+                <div class="key-message" style="margin-top: 30px;">
+                    🏥 <strong>Clinical Pearl:</strong> Monitor patients closely during the critical phase (days 4-7) when plasma leakage can occur
+                </div>
+            </div>
+            <div class="slide-number">Slide 11</div>
+        </div>
+
+        <!-- Slide 12: Q&A -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">Questions & Discussion</div>
+            </div>
+            <div class="content-full">
+                <h2>🗣️ Q&A Session</h2>
+                <p>Please ask any questions about dengue epidemiology and control measures.</p>
+
+                <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; margin: 30px 0;">
+                    <h3>Discussion Points:</h3>
+                    <div class="bullet-list">
+                        <li>Clinical case scenarios</li>
+                        <li>Vector control challenges</li>
+                        <li>Vaccine implementation</li>
+                        <li>Surveillance systems</li>
+                        <li>Community engagement strategies</li>
+                    </div>
+                </div>
+
+                <div class="key-message">
+                    📧 <strong>Further Reading:</strong> WHO Dengue Guidelines (2025), CDC Dengue Information
+                </div>
+            </div>
+            <div class="slide-number">Slide 12</div>
+        </div>
+
+    </div>
+
+    <div style="text-align: center; padding: 20px; background: #f0f0f0; margin-top: 20px;">
+        <p><strong>Dengue Teaching Module - Complete Presentation</strong></p>
+        <p>Prepared for MBBS 3rd Year Students | Department of Community Medicine</p>
+        <p>🦟🩺📊</p>
+    </div>
+</body>
+</html>

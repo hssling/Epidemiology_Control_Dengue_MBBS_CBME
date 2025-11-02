@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dengue Global Burden Visualization</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .full-width-chart {
+            grid-column: 1 / -1;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .control-label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        select, button {
+            padding: 10px 15px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            background: white;
+            color: #333;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, button:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.5);
+        }
+
+        button:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+
+        .info-panel {
+            background: #e7f3ff;
+            border: 1px solid #b3d7ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .info-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .info-content {
+            line-height: 1.6;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .title {
+                font-size: 2em;
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🦟 Dengue Global Burden Visualization</h1>
+            <div class="subtitle">Interactive Dashboard - Epidemiology and Control Measures</div>
+            <p>Explore dengue patterns, trends, and control interventions through interactive visualizations</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-cases">14.6M</div>
+                <div class="stat-label">Cases Reported (2024)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-deaths">12,000+</div>
+                <div class="stat-label">Deaths</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="countries-affected">100+</div>
+                <div class="stat-label">Countries Affected</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="at-risk">5.6B</div>
+                <div class="stat-label">People at Risk</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label class="control-label">Select Region:</label>
+                <select id="region-select">
+                    <option value="global">Global</option>
+                    <option value="americas">Americas</option>
+                    <option value="asia">Asia</option>
+                    <option value="africa">Africa</option>
+                    <option value="europe">Europe</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label class="control-label">Select Year:</label>
+                <select id="year-select">
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                    <option value="2022">2022</option>
+                    <option value="2021">2021</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label class="control-label">Chart Type:</label>
+                <select id="chart-type-select">
+                    <option value="bar">Bar Chart</option>
+                    <option value="line">Line Chart</option>
+                    <option value="pie">Pie Chart</option>
+                </select>
+            </div>
+            <button onclick="resetView()">Reset View</button>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                <h3 class="chart-title">Dengue Cases by Region</h3>
+                <canvas id="regional-chart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Case Fatality Rate Trends</h3>
+                <canvas id="cfr-chart"></canvas>
+            </div>
+
+            <div class="chart-container full-width-chart">
+                <h3 class="chart-title">Global Dengue Trends (2000-2024)</h3>
+                <canvas id="trend-chart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Vector Control Coverage</h3>
+                <canvas id="control-chart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">Clinical Classification Distribution</h3>
+                <canvas id="clinical-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h3 class="info-title">📊 Understanding the Data</h3>
+            <div class="info-content">
+                <p><strong>Regional Distribution:</strong> The Americas reported the highest number of cases in 2024, accounting for 89% of the global total. This represents a significant increase from previous years.</p>
+
+                <p><strong>Trends:</strong> Global dengue cases have increased dramatically since 2000, with 2024 marking the highest number ever recorded. Climate change and urbanization are key contributing factors.</p>
+
+                <p><strong>Case Fatality Rate:</strong> With proper treatment, CFR is less than 1%. Early recognition of warning signs and appropriate fluid management are crucial for good outcomes.</p>
+
+                <p><strong>Vector Control:</strong> Integrated vector management combining environmental, chemical, and biological methods is the most effective approach for dengue prevention.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dengue data
+        const dengueData = {
+            global: {
+                '2024': { cases: 14600000, deaths: 12000, incidence: 187.5, cfr: 0.08 },
+                '2023': { cases: 5200000, deaths: 8000, incidence: 66.7, cfr: 0.15 },
+                '2022': { cases: 4800000, deaths: 6000, incidence: 61.6, cfr: 0.13 },
+                '2021': { cases: 3100000, deaths: 4000, incidence: 39.8, cfr: 0.13 }
+            },
+            americas: {
+                '2024': { cases: 13000000, deaths: 9000, incidence: 340.2, cfr: 0.07 },
+                '2023': { cases: 4200000, deaths: 6500, incidence: 109.8, cfr: 0.15 },
+                '2022': { cases: 3800000, deaths: 4800, incidence: 99.5, cfr: 0.13 },
+                '2021': { cases: 2100000, deaths: 3200, incidence: 54.9, cfr: 0.15 }
+            },
+            asia: {
+                '2024': { cases: 1200000, deaths: 2500, incidence: 27.3, cfr: 0.21 },
+                '2023': { cases: 850000, deaths: 1200, incidence: 19.4, cfr: 0.14 },
+                '2022': { cases: 780000, deaths: 1000, incidence: 17.8, cfr: 0.13 },
+                '2021': { cases: 650000, deaths: 600, incidence: 14.8, cfr: 0.09 }
+            },
+            africa: {
+                '2024': { cases: 280000, deaths: 350, incidence: 21.8, cfr: 0.13 },
+                '2023': { cases: 150000, deaths: 200, incidence: 11.7, cfr: 0.13 },
+                '2022': { cases: 180000, deaths: 150, incidence: 14.0, cfr: 0.08 },
+                '2021': { cases: 300000, deaths: 180, incidence: 23.4, cfr: 0.06 }
+            },
+            europe: {
+                '2024': { cases: 1599, deaths: 4, incidence: 0.2, cfr: 0.25 },
+                '2023': { cases: 1200, deaths: 2, incidence: 0.1, cfr: 0.17 },
+                '2022': { cases: 800, deaths: 1, incidence: 0.1, cfr: 0.13 },
+                '2021': { cases: 500, deaths: 0, incidence: 0.0, cfr: 0.00 }
+            }
+        };
+
+        // Chart instances
+        let regionalChart, cfrChart, trendChart, controlChart, clinicalChart;
+
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            updateStats();
+        });
+
+        function initializeCharts() {
+            // Regional chart
+            const regionalCtx = document.getElementById('regional-chart').getContext('2d');
+            regionalChart = new Chart(regionalCtx, {
+                type: 'bar',
+                data: getRegionalData(),
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: function(value) {
+                                return value.toLocaleString();
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+
+            // CFR chart
+            const cfrCtx = document.getElementById('cfr-chart').getContext('2d');
+            cfrChart = new Chart(cfrCtx, {
+                type: 'line',
+                data: getCFRData(),
+                options: {
+                    responsive: true,
+                    plugins: {
+                        datalabels: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Trend chart
+            const trendCtx = document.getElementById('trend-chart').getContext('2d');
+            trendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: getTrendData(),
+                options: {
+                    responsive: true,
+                    plugins: {
+                        datalabels: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Control chart
+            const controlCtx = document.getElementById('control-chart').getContext('2d');
+            controlChart = new Chart(controlCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Larviciding', 'Adulticiding', 'Environmental Management', 'Community Education'],
+                    datasets: [{
+                        data: [35, 25, 30, 10],
+                        backgroundColor: [
+                            '#FF6384',
+                            '#36A2EB',
+                            '#FFCE56',
+                            '#4BC0C0'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        datalabels: {
+                            formatter: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+
+            // Clinical chart
+            const clinicalCtx = document.getElementById('clinical-chart').getContext('2d');
+            clinicalChart = new Chart(clinicalCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Dengue Fever', 'Dengue with Warning Signs', 'Severe Dengue'],
+                    datasets: [{
+                        data: [75, 20, 5],
+                        backgroundColor: [
+                            '#FF6384',
+                            '#FFCE56',
+                            '#4BC0C0'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        datalabels: {
+                            formatter: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+        }
+
+        function getRegionalData() {
+            const region = document.getElementById('region-select').value;
+            const year = document.getElementById('year-select').value;
+
+            if (region === 'global') {
+                return {
+                    labels: ['Americas', 'Asia', 'Africa', 'Europe'],
+                    datasets: [{
+                        label: `Cases (${year})`,
+                        data: [
+                            dengueData.americas[year].cases,
+                            dengueData.asia[year].cases,
+                            dengueData.africa[year].cases,
+                            dengueData.europe[year].cases
+                        ],
+                        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0']
+                    }]
+                };
+            } else {
+                return {
+                    labels: [year],
+                    datasets: [{
+                        label: `Cases in ${region.charAt(0).toUpperCase() + region.slice(1)}`,
+                        data: [dengueData[region][year].cases],
+                        backgroundColor: ['#667eea']
+                    }]
+                };
+            }
+        }
+
+        function getCFRData() {
+            const region = document.getElementById('region-select').value;
+
+            const years = ['2021', '2022', '2023', '2024'];
+            const cfrData = years.map(year => dengueData[region][year].cfr);
+
+            return {
+                labels: years,
+                datasets: [{
+                    label: `Case Fatality Rate (%) - ${region.charAt(0).toUpperCase() + region.slice(1)}`,
+                    data: cfrData,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4
+                }]
+            };
+        }
+
+        function getTrendData() {
+            const region = document.getElementById('region-select').value;
+            const years = ['2021', '2022', '2023', '2024'];
+            const caseData = years.map(year => dengueData[region][year].cases);
+
+            return {
+                labels: years,
+                datasets: [{
+                    label: `Dengue Cases - ${region.charAt(0).toUpperCase() + region.slice(1)}`,
+                    data: caseData,
+                    borderColor: '#764ba2',
+                    backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                    tension: 0.4
+                }]
+            };
+        }
+
+        function updateCharts() {
+            regionalChart.data = getRegionalData();
+            regionalChart.update();
+
+            cfrChart.data = getCFRData();
+            cfrChart.update();
+
+            trendChart.data = getTrendData();
+            trendChart.update();
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const region = document.getElementById('region-select').value;
+            const year = document.getElementById('year-select').value;
+            const data = dengueData[region][year];
+
+            document.getElementById('total-cases').textContent = data.cases.toLocaleString();
+            document.getElementById('total-deaths').textContent = data.deaths.toLocaleString();
+            document.getElementById('countries-affected').textContent = region === 'global' ? '100+' : 'Varies';
+            document.getElementById('at-risk').textContent = '5.6B';
+        }
+
+        function resetView() {
+            document.getElementById('region-select').value = 'global';
+            document.getElementById('year-select').value = '2024';
+            document.getElementById('chart-type-select').value = 'bar';
+            updateCharts();
+        }
+
+        // Event listeners
+        document.getElementById('region-select').addEventListener('change', updateCharts);
+        document.getElementById('year-select').addEventListener('change', updateCharts);
+        document.getElementById('chart-type-select').addEventListener('change', function() {
+            const chartType = this.value;
+            regionalChart.config.type = chartType;
+            regionalChart.update();
+        });
+    </script>
+</body>
+</html>

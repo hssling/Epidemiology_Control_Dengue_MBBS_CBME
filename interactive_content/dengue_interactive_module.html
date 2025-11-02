@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dengue Interactive Learning Module</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1, h2, h3 {
+            margin-bottom: 20px;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .module-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .interactive-element {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .quiz-section {
+            background: #f8f9fa;
+            border-left: 5px solid #007bff;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .question {
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .options {
+            margin-bottom: 20px;
+        }
+
+        .option {
+            display: block;
+            margin: 8px 0;
+            padding: 10px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: #007bff;
+            background: #f8f9ff;
+        }
+
+        .option.selected {
+            border-color: #28a745;
+            background: #f8fff8;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .simulation-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .patient-card {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .patient-card:hover {
+            border-color: #007bff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .patient-card.selected {
+            border-color: #28a745;
+            background: #f8fff8;
+        }
+
+        .symptoms-list {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .decision-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #bd2130;
+        }
+
+        .results-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .recommendations {
+            background: #e7f3ff;
+            border: 1px solid #b3d7ff;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .module-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .decision-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🦟 Dengue Interactive Learning Module</h1>
+            <p>Explore dengue through interactive simulations and quizzes</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="module-grid">
+            <div class="module-card" onclick="showModule('quiz')">
+                <span class="module-icon">📝</span>
+                <h3>Knowledge Quiz</h3>
+                <p>Test your understanding of dengue epidemiology and clinical features</p>
+            </div>
+
+            <div class="module-card" onclick="showModule('simulation')">
+                <span class="module-icon">🏥</span>
+                <h3>Clinical Simulation</h3>
+                <p>Practice diagnosing and managing dengue cases</p>
+            </div>
+
+            <div class="module-card" onclick="showModule('vector')">
+                <span class="module-icon">🐜</span>
+                <h3>Vector Control</h3>
+                <p>Learn about mosquito control strategies</p>
+            </div>
+
+            <div class="module-card" onclick="showModule('epidemiology')">
+                <span class="module-icon">🌍</span>
+                <h3>Epidemiology Explorer</h3>
+                <p>Explore global dengue patterns and trends</p>
+            </div>
+        </div>
+
+        <!-- Quiz Module -->
+        <div id="quiz-module" class="interactive-element" style="display: none;">
+            <h2>🧠 Dengue Knowledge Quiz</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" id="quiz-progress"></div>
+            </div>
+
+            <div id="quiz-content">
+                <!-- Quiz questions will be loaded here -->
+            </div>
+
+            <div class="decision-buttons">
+                <button class="btn-primary" id="prev-btn" onclick="previousQuestion()" style="display: none;">Previous</button>
+                <button class="btn-primary" id="next-btn" onclick="nextQuestion()">Next</button>
+                <button class="btn-success" id="submit-btn" onclick="submitQuiz()" style="display: none;">Submit Quiz</button>
+            </div>
+        </div>
+
+        <!-- Clinical Simulation Module -->
+        <div id="simulation-module" class="interactive-element" style="display: none;">
+            <h2>🏥 Clinical Case Simulation</h2>
+            <p>Select a patient case to practice diagnosis and management:</p>
+
+            <div class="patient-card" onclick="selectPatient(1)">
+                <h4>Case 1: 15-year-old male</h4>
+                <p><strong>Day 3 of illness:</strong> High fever, severe headache, body aches, nausea</p>
+                <div class="symptoms-list" id="symptoms-1">
+                    <strong>Labs:</strong> WBC 3,000/μL, Platelets 120,000/μL, HCT 42%<br>
+                    <strong>Assessment:</strong> Dengue with warning signs
+                </div>
+            </div>
+
+            <div class="patient-card" onclick="selectPatient(2)">
+                <h4>Case 2: 28-year-old female</h4>
+                <p><strong>Day 4 of illness:</strong> Persistent vomiting, abdominal pain, decreased urine output</p>
+                <div class="symptoms-list" id="symptoms-2">
+                    <strong>Labs:</strong> WBC 2,500/μL, Platelets 45,000/μL, HCT 48%<br>
+                    <strong>Assessment:</strong> Severe dengue (critical phase)
+                </div>
+            </div>
+
+            <div class="patient-card" onclick="selectPatient(3)">
+                <h4>Case 3: 42-year-old male</h4>
+                <p><strong>Day 6 of illness:</strong> Improving symptoms, increased urine output</p>
+                <div class="symptoms-list" id="symptoms-3">
+                    <strong>Labs:</strong> WBC 4,500/μL, Platelets 180,000/μL, HCT 38%<br>
+                    <strong>Assessment:</strong> Recovery phase
+                </div>
+            </div>
+
+            <div id="management-panel" style="display: none;">
+                <h3>Management Decision</h3>
+                <p id="selected-case"></p>
+                <div class="decision-buttons">
+                    <button class="btn-primary" onclick="chooseManagement('outpatient')">Outpatient Management</button>
+                    <button class="btn-danger" onclick="chooseManagement('hospitalize')">Hospitalize</button>
+                    <button class="btn-success" onclick="chooseManagement('discharge')">Discharge</button>
+                </div>
+                <div id="feedback-panel" class="recommendations" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Vector Control Module -->
+        <div id="vector-module" class="interactive-element" style="display: none;">
+            <h2>🦟 Vector Control Strategies</h2>
+            <p>Click on breeding sites to eliminate them and prevent mosquito proliferation:</p>
+
+            <div style="background: #e8f5e8; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <h4>Community Yard</h4>
+                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-top: 15px;">
+                    <div class="breeding-site" onclick="eliminateSite('tire')" data-type="tire">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMjUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSIjZmZmIi8+Cjx0ZXh0IHg9IjMwIiB5PSIzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzMzMyIgZm9udC1zaXplPSIxNiI+🏁</text>
+                    </div>
+                    <div class="breeding-site" onclick="eliminateSite('pot')" data-type="pot">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMjUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSIjZmZmIi8+Cjx0ZXh0IHg9IjMwIiB5PSIzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzMzMyIgZm9udC1zaXplPSIxNiI+🌱</text>
+                    </div>
+                    <div class="breeding-site" onclick="eliminateSite('bucket')" data-type="bucket">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMjUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSIjZmZmIi8+Cjx0ZXh0IHg9IjMwIiB5PSIzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzMzMyIgZm9udC1zaXplPSIxNiI+🪣</text>
+                    </div>
+                    <div class="breeding-site" onclick="eliminateSite('gutter')" data-type="gutter">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMjUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSIjZmZmIi8+Cjx0ZXh0IHg9IjMwIiB5PSIzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzMzMyIgZm9udC1zaXplPSIxNiI+🏠</text>
+                    </div>
+                </div>
+            </div>
+
+            <div id="vector-feedback" class="recommendations" style="display: none;">
+                <h4>Vector Control Actions:</h4>
+                <ul id="actions-list"></ul>
+                <p id="effectiveness-msg"></p>
+            </div>
+        </div>
+
+        <!-- Epidemiology Module -->
+        <div id="epidemiology-module" class="interactive-element" style="display: none;">
+            <h2>🌍 Dengue Epidemiology Explorer</h2>
+            <p>Explore dengue patterns across different regions and time periods:</p>
+
+            <div style="display: flex; gap: 20px; margin: 20px 0;">
+                <div>
+                    <label><strong>Select Region:</strong></label><br>
+                    <select id="region-select" onchange="updateEpidemiology()">
+                        <option value="global">Global</option>
+                        <option value="americas">Americas</option>
+                        <option value="asia">Asia</option>
+                        <option value="africa">Africa</option>
+                        <option value="europe">Europe</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label><strong>Select Year:</strong></label><br>
+                    <select id="year-select" onchange="updateEpidemiology()">
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                        <option value="2022">2022</option>
+                        <option value="2021">2021</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="epidemiology-data" class="recommendations">
+                <h4>Epidemiological Data:</h4>
+                <div id="data-display">
+                    <!-- Data will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div id="results-panel" class="results-panel">
+            <h2>📊 Assessment Results</h2>
+            <div class="score-display" id="final-score"></div>
+            <div id="detailed-results"></div>
+            <div class="recommendations">
+                <h4>Recommendations:</h4>
+                <ul id="recommendations-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentModule = '';
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let selectedPatient = null;
+        let eliminatedSites = [];
+        let quizQuestions = [
+            {
+                question: "What is the primary vector for dengue transmission?",
+                options: ["Anopheles mosquito", "Culex mosquito", "Aedes aegypti", "Mansonia mosquito"],
+                correct: 2,
+                explanation: "Aedes aegypti is the primary vector for dengue transmission."
+            },
+            {
+                question: "How many serotypes of dengue virus exist?",
+                options: ["2", "3", "4", "5"],
+                correct: 2,
+                explanation: "There are four serotypes of dengue virus (DENV-1, DENV-2, DENV-3, DENV-4)."
+            },
+            {
+                question: "What is the typical incubation period for dengue in humans?",
+                options: ["1-2 days", "4-10 days", "2-3 weeks", "1 month"],
+                correct: 1,
+                explanation: "The incubation period for dengue is typically 4-10 days."
+            },
+            {
+                question: "Which of these is a warning sign of severe dengue?",
+                options: ["Mild rash", "Severe abdominal pain", "Slight fever", "Mild headache"],
+                correct: 1,
+                explanation: "Severe abdominal pain is a warning sign of severe dengue."
+            },
+            {
+                question: "What is the cornerstone of dengue treatment?",
+                options: ["Antiviral drugs", "Fluid management", "Blood transfusion", "Surgery"],
+                correct: 1,
+                explanation: "Fluid management is the cornerstone of dengue treatment."
+            }
+        ];
+
+        // Module navigation
+        function showModule(moduleName) {
+            // Hide all modules
+            document.querySelectorAll('.interactive-element').forEach(el => {
+                el.style.display = 'none';
+            });
+            document.getElementById('results-panel').style.display = 'none';
+
+            // Show selected module
+            document.getElementById(moduleName + '-module').style.display = 'block';
+            currentModule = moduleName;
+
+            // Initialize module
+            if (moduleName === 'quiz') {
+                initializeQuiz();
+            } else if (moduleName === 'simulation') {
+                initializeSimulation();
+            } else if (moduleName === 'epidemiology') {
+                updateEpidemiology();
+            }
+        }
+
+        // Quiz functionality
+        function initializeQuiz() {
+            currentQuestion = 0;
+            userAnswers = [];
+            displayQuestion();
+            updateProgress();
+        }
+
+        function displayQuestion() {
+            const question = quizQuestions[currentQuestion];
+            const quizContent = document.getElementById('quiz-content');
+
+            quizContent.innerHTML = `
+                <div class="quiz-section">
+                    <div class="question">${currentQuestion + 1}. ${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <label class="option" onclick="selectAnswer(${index})">
+                                ${option}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+            `;
+
+            // Show/hide navigation buttons
+            document.getElementById('prev-btn').style.display = currentQuestion > 0 ? 'inline-block' : 'none';
+            document.getElementById('next-btn').style.display = 'inline-block';
+            document.getElementById('submit-btn').style.display = 'none';
+        }
+
+        function selectAnswer(answerIndex) {
+            // Remove previous selection
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            // Add selection
+            event.target.classList.add('selected');
+            userAnswers[currentQuestion] = answerIndex;
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestion] === undefined) {
+                alert('Please select an answer before proceeding.');
+                return;
+            }
+
+            if (currentQuestion < quizQuestions.length - 1) {
+                currentQuestion++;
+                displayQuestion();
+                updateProgress();
+            } else {
+                document.getElementById('next-btn').style.display = 'none';
+                document.getElementById('submit-btn').style.display = 'inline-block';
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion();
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress').style.width = progress + '%';
+        }
+
+        function submitQuiz() {
+            let correct = 0;
+            const results = [];
+
+            quizQuestions.forEach((q, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === q.correct;
+                if (isCorrect) correct++;
+
+                results.push({
+                    question: q.question,
+                    userAnswer: q.options[userAnswer],
+                    correctAnswer: q.options[q.correct],
+                    isCorrect: isCorrect,
+                    explanation: q.explanation
+                });
+            });
+
+            const score = Math.round((correct / quizQuestions.length) * 100);
+            displayResults(score, results);
+        }
+
+        function displayResults(score, results) {
+            document.getElementById('quiz-module').style.display = 'none';
+            const resultsPanel = document.getElementById('results-panel');
+            resultsPanel.style.display = 'block';
+
+            document.getElementById('final-score').textContent = `${score}%`;
+
+            const detailedResults = document.getElementById('detailed-results');
+            detailedResults.innerHTML = results.map((result, index) => `
+                <div style="margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <strong>Q${index + 1}:</strong> ${result.question}<br>
+                    <span style="color: ${result.isCorrect ? 'green' : 'red'}">
+                        Your answer: ${result.userAnswer}
+                    </span><br>
+                    ${!result.isCorrect ? `<span style="color: green">Correct: ${result.correctAnswer}</span><br>` : ''}
+                    <em>${result.explanation}</em>
+                </div>
+            `).join('');
+
+            const recommendations = document.getElementById('recommendations-list');
+            if (score >= 80) {
+                recommendations.innerHTML = `
+                    <li>Excellent knowledge! You have a strong understanding of dengue.</li>
+                    <li>Consider advanced topics in tropical medicine.</li>
+                `;
+            } else if (score >= 60) {
+                recommendations.innerHTML = `
+                    <li>Good foundation. Review clinical management principles.</li>
+                    <li>Focus on vector control strategies.</li>
+                `;
+            } else {
+                recommendations.innerHTML = `
+                    <li>Additional study recommended.</li>
+                    <li>Review all four modules thoroughly.</li>
+                    <li>Practice with clinical case simulations.</li>
+                `;
+            }
+        }
+
+        // Clinical simulation
+        function initializeSimulation() {
+            selectedPatient = null;
+            document.getElementById('management-panel').style.display = 'none';
+            document.querySelectorAll('.patient-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelectorAll('.symptoms-list').forEach(list => {
+                list.style.display = 'none';
+            });
+        }
+
+        function selectPatient(patientId) {
+            selectedPatient = patientId;
+            document.querySelectorAll('.patient-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+
+            document.querySelectorAll('.symptoms-list').forEach(list => {
+                list.style.display = 'none';
+            });
+            document.getElementById('symptoms-' + patientId).style.display = 'block';
+            document.getElementById('management-panel').style.display = 'block';
+            document.getElementById('selected-case').textContent = `Selected: ${event.currentTarget.querySelector('h4').textContent}`;
+            document.getElementById('feedback-panel').style.display = 'none';
+        }
+
+        function chooseManagement(choice) {
+            const feedbackPanel = document.getElementById('feedback-panel');
+            feedbackPanel.style.display = 'block';
+
+            let feedback = '';
+            let isCorrect = false;
+
+            switch(selectedPatient) {
+                case 1: // Dengue with warning signs
+                    if (choice === 'hospitalize') {
+                        feedback = '✅ Correct! This patient has warning signs and requires hospitalization for close monitoring and IV fluids.';
+                        isCorrect = true;
+                    } else {
+                        feedback = '❌ Incorrect. This patient shows warning signs (abdominal pain, thrombocytopenia) and needs inpatient management.';
+                    }
+                    break;
+                case 2: // Severe dengue
+                    if (choice === 'hospitalize') {
+                        feedback = '✅ Correct! This patient is in the critical phase with severe dengue and requires intensive care.';
+                        isCorrect = true;
+                    } else {
+                        feedback = '❌ Incorrect. This patient has severe dengue manifestations and needs immediate hospitalization.';
+                    }
+                    break;
+                case 3: // Recovery phase
+                    if (choice === 'discharge') {
+                        feedback = '✅ Correct! This patient is in recovery phase with improving symptoms and can be discharged.';
+                        isCorrect = true;
+                    } else {
+                        feedback = '❌ Incorrect. This patient shows signs of recovery and meets discharge criteria.';
+                    }
+                    break;
+            }
+
+            feedbackPanel.innerHTML = `<p>${feedback}</p>`;
+        }
+
+        // Vector control simulation
+        function eliminateSite(siteType) {
+            if (!eliminatedSites.includes(siteType)) {
+                eliminatedSites.push(siteType);
+                event.currentTarget.style.opacity = '0.3';
+                event.currentTarget.style.pointerEvents = 'none';
+                updateVectorFeedback();
+            }
+        }
+
+        function updateVectorFeedback() {
+            const feedback = document.getElementById('vector-feedback');
+            feedback.style.display = 'block';
+
+            const actionsList = document.getElementById('actions-list');
+            actionsList.innerHTML = eliminatedSites.map(site => `<li>Eliminated ${site} breeding site</li>`).join('');
+
+            const effectiveness = document.getElementById('effectiveness-msg');
+            const eliminatedCount = eliminatedSites.length;
+            const totalSites = 4;
+
+            if (eliminatedCount === totalSites) {
+                effectiveness.innerHTML = '<strong>🎉 Excellent! All breeding sites eliminated. Mosquito population will be significantly reduced.</strong>';
+            } else if (eliminatedCount >= totalSites * 0.75) {
+                effectiveness.innerHTML = '<strong>👍 Good progress! Most breeding sites removed. Continue community education.</strong>';
+            } else if (eliminatedCount >= totalSites * 0.5) {
+                effectiveness.innerHTML = '<strong>⚠️ Moderate impact. More sites need to be addressed for effective control.</strong>';
+            } else {
+                effectiveness.innerHTML = '<strong>❌ Limited impact. Most breeding sites remain. Intensify vector control efforts.</strong>';
+            }
+        }
+
+        // Epidemiology explorer
+        function updateEpidemiology() {
+            const region = document.getElementById('region-select').value;
+            const year = document.getElementById('year-select').value;
+
+            const dataDisplay = document.getElementById('data-display');
+
+            // Mock data - in real implementation, this would come from a database
+            const epidemiologyData = {
+                global: {
+                    '2024': { cases: 14600000, deaths: 12000, incidence: 187.5 },
+                    '2023': { cases: 5200000, deaths: 8000, incidence: 66.7 },
+                    '2022': { cases: 4800000, deaths: 6000, incidence: 61.6 },
+                    '2021': { cases: 3100000, deaths: 4000, incidence: 39.8 }
+                },
+                americas: {
+                    '2024': { cases: 13000000, deaths: 9000, incidence: 340.2 },
+                    '2023': { cases: 4200000, deaths: 6500, incidence: 109.8 },
+                    '2022': { cases: 3800000, deaths: 4800, incidence: 99.5 },
+                    '2021': { cases: 2100000, deaths: 3200, incidence: 54.9 }
+                },
+                asia: {
+                    '2024': { cases: 1200000, deaths: 2500, incidence: 27.3 },
+                    '2023': { cases: 850000, deaths: 1200, incidence: 19.4 },
+                    '2022': { cases: 780000, deaths: 1000, incidence: 17.8 },
+                    '2021': { cases: 650000, deaths: 600, incidence: 14.8 }
+                },
+                africa: {
+                    '2024': { cases: 280000, deaths: 350, incidence: 21.8 },
+                    '2023': { cases: 150000, deaths: 200, incidence: 11.7 },
+                    '2022': { cases: 180000, deaths: 150, incidence: 14.0 },
+                    '2021': { cases: 300000, deaths: 180, incidence: 23.4 }
+                },
+                europe: {
+                    '2024': { cases: 1599, deaths: 4, incidence: 0.2 },
+                    '2023': { cases: 1200, deaths: 2, incidence: 0.1 },
+                    '2022': { cases: 800, deaths: 1, incidence: 0.1 },
+                    '2021': { cases: 500, deaths: 0, incidence: 0.0 }
+                }
+            };
+
+            const data = epidemiologyData[region][year];
+            dataDisplay.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 15px;">
+                    <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <strong>Cases</strong><br>
+                        <span style="font-size: 1.5em; color: #dc3545;">${data.cases.toLocaleString()}</span>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <strong>Deaths</strong><br>
+                        <span style="font-size: 1.5em; color: #6c757d;">${data.deaths.toLocaleString()}</span>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <strong>Incidence Rate</strong><br>
+                        <span style="font-size: 1.5em; color: #007bff;">${data.incidence}/100,000</span>
+                    </div>
+                </div>
+                <p style="margin-top: 15px; font-style: italic;">
+                    Data for ${region.charAt(0).toUpperCase() + region.slice(1)} in ${year}
+                </p>
+            `;
+        }
+
+        // Initialize epidemiology on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateEpidemiology();
+        });
+    </script>
+</body>
+</html>
