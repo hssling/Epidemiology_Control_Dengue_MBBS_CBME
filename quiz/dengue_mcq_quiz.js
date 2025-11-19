@@ -278,7 +278,118 @@ function exportQuizData() {
   return JSON.stringify(formData, null, 2);
 }
 
-// Usage example:
+// Create Google Form and return the form URL
+function createGoogleForm() {
+  const quiz = createDengueQuiz();
+
+  try {
+    // Create a new Google Form
+    const form = FormApp.create(quiz.config.title);
+    form.setDescription(quiz.config.description);
+
+    // Set form settings
+    form.setIsQuiz(true);
+    form.setLimitOneResponsePerUser(false);
+    form.setCollectEmail(true);
+
+    // Add questions to the form
+    quiz.questions.forEach((q, index) => {
+      const item = form.addMultipleChoiceItem();
+      item.setTitle(`${index + 1}. ${q.question}`);
+      item.setChoiceValues(q.options);
+
+      // Set the correct answer for quiz mode
+      const choices = item.getChoices();
+      const correctChoice = choices[q.correctAnswer];
+      item.setPoints(1);
+      item.setFeedbackForCorrect(FormApp.createFeedback().setText("Correct! " + q.explanation).build());
+      item.setFeedbackForIncorrect(FormApp.createFeedback().setText("Incorrect. " + q.explanation).build());
+    });
+
+    // Get the form URL
+    const formUrl = form.getPublishedUrl();
+
+    Logger.log('Form created successfully: ' + formUrl);
+
+    return {
+      success: true,
+      formUrl: formUrl,
+      formId: form.getId(),
+      message: 'Google Form created successfully!'
+    };
+
+  } catch (error) {
+    Logger.log('Error creating form: ' + error.toString());
+
+    return {
+      success: false,
+      error: error.toString(),
+      message: 'Failed to create Google Form. Please check your permissions and try again.'
+    };
+  }
+}
+
+// Function to get existing form URL by ID (if form already exists)
+function getFormUrl(formId) {
+  try {
+    const form = FormApp.openById(formId);
+    return {
+      success: true,
+      formUrl: form.getPublishedUrl(),
+      formId: formId
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error.toString(),
+      message: 'Form not found or access denied.'
+    };
+  }
+}
+
+// Web app function to create form (can be deployed as web app)
+function doPost(e) {
+  const result = createGoogleForm();
+
+  const output = ContentService
+    .createTextOutput(JSON.stringify(result))
+    .setMimeType(ContentService.MimeType.JSON);
+
+  return output;
+}
+
+// Function to create form from Google Sheets (call this from a custom menu or button)
+function createQuizForm() {
+  const result = createGoogleForm();
+
+  if (result.success) {
+    // Show success message with form URL
+    SpreadsheetApp.getUi().alert(
+      'Google Form Created Successfully!',
+      'Form URL: ' + result.formUrl + '\n\nForm ID: ' + result.formId,
+      SpreadsheetApp.getUi().ButtonSet.OK
+    );
+
+    // Optionally, write the URL to the active sheet
+    const sheet = SpreadsheetApp.getActiveSheet();
+    sheet.getRange('A1').setValue('Quiz Form URL:');
+    sheet.getRange('B1').setValue(result.formUrl);
+    sheet.getRange('A2').setValue('Form ID:');
+    sheet.getRange('B2').setValue(result.formId);
+
+  } else {
+    // Show error message
+    SpreadsheetApp.getUi().alert(
+      'Error Creating Form',
+      result.message + '\n\nError: ' + result.error,
+      SpreadsheetApp.getUi().ButtonSet.OK
+    );
+  }
+
+  return result;
+}
+
+// Usage examples:
 // const quiz = createDengueQuiz();
 // console.log("Quiz created with", quiz.questions.length, "questions");
 
@@ -287,3 +398,9 @@ function exportQuizData() {
 // console.log("Score:", result.score + "%");
 // console.log("Passed:", result.passed);
 // console.log("Feedback:", result.feedback);
+
+// To create a Google Form, call:
+// const formResult = createGoogleForm();
+// if (formResult.success) {
+//   console.log("Form created:", formResult.formUrl);
+// }
